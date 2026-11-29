@@ -11,6 +11,7 @@
 		"strict": true,
 		"skipLibCheck": true,
 		"lib": ["ESNext"],
+		"types": ["node"],
 		"paths": {
 			"#src/*": ["./src/*"]
 		}

@@ -2,7 +2,7 @@ import { AppCommand, onCleanup } from "#src/utils/command.js";
 import { CLIBaseOptions } from "#src/cli.js";
 import { connectDWD, disconnectDWD } from "#src/utils/serial.js";
 import { isApoxiBootUnlocked, unlockApoxiBootloader } from "#src/lib/dwd.js";
-import inquirer from "inquirer";
+import { confirm } from "@inquirer/prompts";
 import chalk from "chalk";
 
 export const cliUnlockBoot: AppCommand<CLIBaseOptions> = async (options) => {
@@ -14,20 +14,16 @@ export const cliUnlockBoot: AppCommand<CLIBaseOptions> = async (options) => {
 		return;
 	}
 
-	const { confirm } = await inquirer.prompt([
-		{
-			type: 'confirm',
-			name: 'confirm',
-			message: chalk.red([
-				`WARNING: Unlocking the APOXI bootloader MAY BREAK THE DEVICE and it may never work again.`,
-				'MAKE A FULL BACKUP BEFORE THE OPERATION.',
-				'Continue?'
-			].join('\n')),
-			default: false
-		}
-	]);
+	const confirmed = await confirm({
+		message: chalk.red([
+			`WARNING: Unlocking the APOXI bootloader MAY BREAK THE DEVICE and it may never work again.`,
+			'MAKE A FULL BACKUP BEFORE THE OPERATION.',
+			'Continue?'
+		].join('\n')),
+		default: false
+	});
 
-	if (confirm) {
+	if (confirmed) {
 		await unlockApoxiBootloader(dwd, {
 			debug: (log) => console.log(log),
 		});
