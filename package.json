@@ -48,6 +48,7 @@
 		"@inquirer/prompts": "^8.8.1",
 		"@serialport/bindings-cpp": "npm:@sie-js/node-serialport-bindings-cpp@^0.0.2",
 		"@sie-js/creampie": "^1.0.3",
+		"@sie-js/ptr89": "^3.2.1",
 		"@types/debug": "^4.1.13",
 		"chalk": "^6.0.1",
 		"cli-progress": "^3.12.0",

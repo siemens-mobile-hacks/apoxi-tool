@@ -21,6 +21,9 @@ importers:
       '@sie-js/creampie':
         specifier: ^1.0.3
         version: 1.0.3
+      '@sie-js/ptr89':
+        specifier: ^3.2.1
+        version: 3.2.1
       '@types/debug':
         specifier: ^4.1.13
         version: 4.1.13
@@ -534,6 +537,9 @@ packages:
   '@sie-js/node-serialport-bindings-cpp@0.0.2':
     resolution: {integrity: sha512-GJGMZjkHJD4ZRpRyZxQCuM0pJvTPC5E4wX1FIjzlfGwEblBDTJlleUD5WIrk9Z7EB1b8brvbCzkl5Yb/CJYZnw==}
     engines: {node: '>=18.0.0'}
+
+  '@sie-js/ptr89@3.2.1':
+    resolution: {integrity: sha512-llbXbN1hIFYTuG4xwhXWPByrjNYT0NPhHVwe38FxvO9j1GQp7Zlu93PZb2PSf+GNy3GO+dW0rZJ4oWX5s56Ngg==}
 
   '@sie-js/serial@1.12.0':
     resolution: {integrity: sha512-6WUOOgpCTysvptTIojqi66o35PcNc1I632iYsHqg/0OIlPvPnK9Ptg0D0lD3dfK1Ipr7rfqibL78gbUzErcHNQ==}
@@ -1168,6 +1174,8 @@ snapshots:
       node-gyp-build: 4.8.4
     transitivePeerDependencies:
       - supports-color
+
+  '@sie-js/ptr89@3.2.1': {}
 
   '@sie-js/serial@1.12.0(debug@4.4.3)':
     dependencies:

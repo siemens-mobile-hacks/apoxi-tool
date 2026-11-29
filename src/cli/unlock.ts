@@ -9,11 +9,6 @@ export const cliUnlockBoot: AppCommand<CLIBaseOptions> = async (options) => {
 	const dwd = await connectDWD(options.port, +options.baudrate, options.key);
 	onCleanup(() => disconnectDWD(dwd));
 
-	if (await isApoxiBootUnlocked(dwd)) {
-		console.log("Boot is already open. Unlock is not needed.");
-		return;
-	}
-
 	const confirmed = await confirm({
 		message: chalk.red([
 			`WARNING: Unlocking the APOXI bootloader MAY BREAK THE DEVICE and it may never work again.`,
