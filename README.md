@@ -46,7 +46,7 @@ CLI tool for APOXI phones.
 
 Options:
   -v, --version              output the version number
-  -p, --port <port>          serial port name (default: "/dev/ttyACM0")
+  -p, --port <port>          serial port name or USB VID:PID (default: "/dev/ttyACM0")
   -b, --baudrate <baudrate>  limit maximum baudrate (0 - use maximum) (default: "0")
   -k, --key <key>            DWD key (auto/lg/panasonic/siemens or KEY1:KEY2) (default: "auto")
   -V, --verbose              increase verbosity
@@ -60,6 +60,19 @@ Commands:
   list-ports                 List available serial ports
   bruteforce-dwd-keys        Brute-force DWD keys
   help [command]             Display help for a command
+```
+
+### Port types
+
+The `PORT` option accepts:
+
+| Port | Description |
+|---|---|
+| `/dev/ttyACM0`, `COM4` | Native serial port. |
+| `04DA:2129`, `webusb://device?vid=04DA&pid=2129` | USB device by VID:PID, driven directly over libusb without a system serial driver. The full `webusb://` form also accepts `serial`, `interface` and `instance` parameters. |
+
+```bash
+apoxi-tool -p 04DA:2129 list-memory
 ```
 
 ### Unlock bootloader

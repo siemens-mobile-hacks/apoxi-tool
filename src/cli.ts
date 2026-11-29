@@ -20,7 +20,7 @@ program
 	.name("apoxi-tool")
 	.version(getVersion(), '-v, --version')
 	.description('CLI tool for APOXI phones.')
-	.option('-p, --port <port>', 'serial port name', DEFAULT_PORT)
+	.option('-p, --port <port>', 'serial port name, USB VID:PID, tcp://host:port or unix:///path', DEFAULT_PORT)
 	.option('-b, --baudrate <baudrate>', 'limit maximum baudrate (0 - use maximum)', '0')
 	.option('-k, --key <key>', 'DWD key (auto/lg/panasonic/siemens or KEY1:KEY2)', 'auto')
 	.option('-V, --verbose', 'Increase verbosity', (_, prev) => prev + 1, 0)

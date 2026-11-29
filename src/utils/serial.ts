@@ -1,5 +1,9 @@
 import { AsyncSerialPort, DWD, DWDKeys } from "@sie-js/serial";
 import { SerialPort } from "serialport";
+import { SocketBinding } from "serialport-bindings-socket";
+import { WebUSBBinding } from "serialport-bindings-webusb";
+
+const DWD_BAUD_RATE = 112500;
 
 const USB_DEVICES = [
 	"067B:2303",	// PL2303
@@ -10,14 +14,25 @@ const USB_DEVICES = [
 	"04DA:*",		// Panasonic/Softbank
 ];
 
+// Accepts tcp://host:port, unix:///path (and their -server variants), webusb://..., VID:PID or a native port name.
+function createSerialPort(path: string): AsyncSerialPort {
+	const options = { path, baudRate: DWD_BAUD_RATE };
+	if (/^(tcp|unix)(-server)?:\/\//i.test(path))
+		return new AsyncSerialPort({ ...options, binding: SocketBinding });
+	if (/^webusb:\/\//i.test(path))
+		return new AsyncSerialPort({ ...options, binding: WebUSBBinding });
+	const usbId = /^([0-9a-f]{4}):([0-9a-f]{4})$/i.exec(path);
+	if (usbId) {
+		const usbPath = `webusb://device?vid=${usbId[1].toUpperCase()}&pid=${usbId[2].toUpperCase()}`;
+		return new AsyncSerialPort({ ...options, binding: WebUSBBinding, path: usbPath });
+	}
+	return new AsyncSerialPort(options);
+}
+
 export async function connectDWD(path: string, limitBaudrate: number, key: string): Promise<DWD> {
 	console.info(`Connecting to the phone using port ${path}...`);
 
-	const port = new AsyncSerialPort(new SerialPort({
-		path,
-		baudRate: 112500,
-		autoOpen: false
-	}));
+	const port = createSerialPort(path);
 	await port.open();
 
 	const dwd = new DWD(port);
