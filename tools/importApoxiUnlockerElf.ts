@@ -1,6 +1,6 @@
 import fs from "node:fs";
 
-const elfFile = `${import.meta.dirname}/../../../pmb887x-emu/bsp/examples/apoxi/test/build/app.elf`;
+const elfFile = `${import.meta.dirname}/../../../pmb887x-emu/bsp/examples/apoxi/patcher/build/app.elf`;
 const binary = fs.readFileSync(elfFile);
 
 fs.writeFileSync(

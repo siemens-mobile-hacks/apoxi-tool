@@ -4,6 +4,7 @@ import { sprintf } from "sprintf-js";
 import patcherElf from "#src/data/patcher.elf.js";
 import { Ptr89 } from "@sie-js/ptr89";
 import { resignSecureBootImage, verifySecureBootImage } from "./secureBoot.js";
+import { number } from "@inquirer/prompts";
 
 const TCM_START = 0xFFFF0000;
 const PRAM_IRQ_HANDLER = TCM_START + 0x38;
@@ -47,6 +48,18 @@ export interface ApoxiRunAppResult {
 	logTruncated: boolean;
 }
 
+enum ApoxiBootcoreType {
+	UNKNOWN,
+	SECURE_SIGNED,
+	SECURE_UNSIGNED,
+}
+
+interface ApoxiBootcoreInfo {
+	type: ApoxiBootcoreType;
+	data: Buffer;
+	locked: boolean;
+}
+
 export async function patchDataInFlashUsingDWD(dwd: DWD, options: PatchFlashOptions) {
 	const alignedDataSize = Math.ceil(options.data.length / 4) * 4;
 	const metadataSize = alignedDataSize + 16;
@@ -80,6 +93,78 @@ export async function patchDataInFlashUsingDWD(dwd: DWD, options: PatchFlashOpti
 	return response.output[0] == 0;
 }
 
+export async function getApoxiBootcoreType(dwd: DWD, options: DebugInterfaceOptions): Promise<ApoxiBootcoreInfo | undefined> {
+	let bcoreType = ApoxiBootcoreType.UNKNOWN;
+	const bootMagic0 = await dwd.readMemory(0xA0000004, 4);
+	const bootMagic1 = await dwd.readMemory(0xA0004208, 4);
+
+	if (bootMagic0.buffer.toString() == "liHU" && ["USBL", "SECL"].includes(bootMagic1.buffer.toString())) {
+		bcoreType = ApoxiBootcoreType.SECURE_SIGNED;
+		const SCU_UID1 = (await dwd.readMemory(0xF4400070, 4)).buffer.readInt32LE(0);
+		const SCU_CHIPID = (await dwd.readMemory(0xF4400060, 4)).buffer.readInt32LE(0);
+
+		if (SCU_CHIPID != 0x1B11) {
+			options.debug(sprintf("Unknown CPU chip ID: %08X", SCU_CHIPID));
+			return undefined;
+		}
+
+		const bootAddr = (await dwd.readMemory(0xA0004210, 4)).buffer.readUint32LE(0);
+		if (bootAddr != 0xA0020000 && bootAddr != 0xA0040000) {
+			options.debug(sprintf("Invalid bootcore boot addr: %08X", bootAddr));
+			return undefined;
+		}
+
+		const bcoreSize = (bootAddr - 0xA0000000) >>> 0;
+		const data = (await dwd.readMemory(0xA0000000, bcoreSize)).buffer;
+
+		options.debug(sprintf("Found secure bootcore (%s)", bootMagic0.buffer.toString()));
+		options.debug(sprintf("Bootcore size: %d KiB", Math.round(bcoreSize / 1024)));
+
+		const isPatched = data.indexOf(Buffer.from("########alula")) > 0;
+		if (isPatched) {
+			options.debug("Bootcore already patched!\n");
+			return { type: bcoreType, data, locked: false };
+		}
+
+		if ((SCU_UID1 & (1 << 24)) == 0) {
+			options.debug(sprintf("Secure boot (SCU_UID1, bit 24) is not enabled, boot is already open!"));
+			return { type: bcoreType, data, locked: false };
+		}
+
+		return { type: bcoreType, data, locked: true };
+	} else if (bootMagic0.buffer.toString() == "SECL") {
+		bcoreType = ApoxiBootcoreType.SECURE_UNSIGNED;
+
+		const bootAddr = (await dwd.readMemory(0xA0004210, 4)).buffer.readUint32LE(0);
+		if (bootAddr != 0xA0020000 && bootAddr != 0xA0040000) {
+			options.debug(sprintf("Invalid bootcore boot addr: %08X", bootAddr));
+			return undefined;
+		}
+
+		const bcoreSize = (bootAddr - 0xA0000000) >>> 0;
+		const data = (await dwd.readMemory(0xA0000000, bcoreSize)).buffer;
+
+		options.debug(sprintf("Found secure bootcore (%s)", bootMagic0.buffer.toString()));
+		options.debug(sprintf("Bootcore size: %d KiB", Math.round(bcoreSize / 1024)));
+
+		const bootMode = (await dwd.readMemory(0xA000000C, 4)).buffer.readUInt32LE(0);
+		if (bootMode == 0xFFFFFFFF) {
+			options.debug("Boot is already open. Unlock is not needed.");
+			return { type: bcoreType, data, locked: false };
+		}
+
+		if (bootMode == 0xFFFF0002) {
+			options.debug(sprintf("Invalid boot mode: %08X", bootMode));
+			return undefined;
+		}
+
+		return { type: bcoreType, data, locked: true };
+	} else {
+		options.debug("Bootcore has unknown layout!");
+		return undefined;
+	}
+}
+
 export async function patchApoxiSecureBootcore(bootcore: Buffer, options: DebugInterfaceOptions) {
 	verifySecureBootImage(bootcore);
 
@@ -95,8 +180,8 @@ export async function patchApoxiSecureBootcore(bootcore: Buffer, options: DebugI
 	if ((searchARM.results.length + searchTHUMB.results.length) != 5)
 		throw new Error("Unknown bootcore code layout!!!");
 
-	const armPatch = Buffer.from("0000A0E3", "hex");
-	const thumbPatch = Buffer.from("0020", "hex");
+	const armPatch = Buffer.from("0000A0E30000A0E3", "hex");
+	const thumbPatch = Buffer.from("00200020", "hex");
 
 	for (const result of searchARM.results)
 		armPatch.copy(bootcore, result.offset);
@@ -110,34 +195,19 @@ export async function patchApoxiSecureBootcore(bootcore: Buffer, options: DebugI
 }
 
 export async function unlockApoxiBootloader(dwd: DWD, options: UnlockBootloaderOptions) {
-	const bootMagic0 = await dwd.readMemory(0xA0000004, 4);
-	const bootMagic1 = await dwd.readMemory(0xA0004208, 4);
+	const bcoreInfo = await getApoxiBootcoreType(dwd, { debug: options.debug });
+	if (!bcoreInfo) {
+		options.debug("Can't unlock unknown bootcore!\n");
+		return false;
+	}
 
-	if (bootMagic0.buffer.toString() == "liHU" && ["USBL", "SECL"].includes(bootMagic1.buffer.toString())) {
-		const SCU_UID1 = (await dwd.readMemory(0xF4400070, 4)).buffer.readInt32LE(0);
-		const SCU_CHIPID = (await dwd.readMemory(0xF4400060, 4)).buffer.readInt32LE(0);
+	if (!bcoreInfo.locked) {
+		options.debug("Boot is already open. Unlock is not needed.");
+		return true;
+	}
 
-		if (SCU_CHIPID != 0x1B11) {
-			options.debug(sprintf("Unknown CPU chip ID: %08X", SCU_CHIPID));
-			return true;
-		}
-
-		if ((SCU_UID1 & (1 << 24)) == 0) {
-			options.debug(sprintf("Secure boot (SCU_UID1, bit 24) is not enabled, boot is already open!"));
-			return true;
-		}
-
-		const bootAddr = (await dwd.readMemory(0xA0004210, 4)).buffer.readUint32LE(0);
-		if (bootAddr != 0xA0020000 && bootAddr != 0xA0040000) {
-			options.debug(sprintf("Invalid bootcore boot addr: %08X", bootAddr));
-			return false;
-		}
-
-		const bootcoreSize = (bootAddr - 0xA0000000) >>> 0;
-		options.debug(sprintf("Found secure bootcore (%s)", bootMagic0.buffer.toString()));
-		options.debug(sprintf("Bootcore size: %d KiB", Math.round(bootcoreSize / 1024)));
-
-		const bootcore = (await dwd.readMemory(0xA0000000, bootcoreSize)).buffer;
+	if (bcoreInfo.type == ApoxiBootcoreType.SECURE_SIGNED) {
+		const bootcore = bcoreInfo.data
 		let newSignedBootcore: Buffer;
 		try {
 			newSignedBootcore = await patchApoxiSecureBootcore(bootcore, { debug: options.debug });
@@ -159,18 +229,7 @@ export async function unlockApoxiBootloader(dwd: DWD, options: UnlockBootloaderO
 			options.debug("An error occurred while waiting for a response from the unlocker. Please remove and reinstall the battery, then try again.");
 			return false;
 		}
-	} else if (bootMagic0.buffer.toString() == "SECL") {
-		const bootMode = (await dwd.readMemory(0xA000000C, 4)).buffer.readUInt32LE(0);
-		if (bootMode == 0xFFFFFFFF) {
-			options.debug("Boot is already open. Unlock is not needed.");
-			return true;
-		}
-
-		if (bootMode == 0xFFFF0002) {
-			options.debug(sprintf("Invalid boot mode: %08X", bootMode));
-			return false;
-		}
-
+	} else if (bcoreInfo.type == ApoxiBootcoreType.SECURE_UNSIGNED) {
 		const isPatched = await patchDataInFlashUsingDWD(dwd, {
 			addr: BOOT_MODE,
 			data: uint32(0xFFFFFFFF),
@@ -185,6 +244,9 @@ export async function unlockApoxiBootloader(dwd: DWD, options: UnlockBootloaderO
 			options.debug("An error occurred while waiting for a response from the unlocker. Please remove and reinstall the battery, then try again.");
 			return false;
 		}
+	} else {
+		options.debug(sprintf("Bootcore type %s is not supported %s\n", ApoxiBootcoreType[bcoreInfo.type]));
+		return false;
 	}
 }
 
