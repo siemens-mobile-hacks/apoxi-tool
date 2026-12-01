@@ -122,7 +122,7 @@ export async function getApoxiBootcoreType(dwd: DWD, options: DebugInterfaceOpti
 
 		const isPatched = data.indexOf(Buffer.from("########alula")) > 0;
 		if (isPatched) {
-			options.debug("Bootcore already patched!\n");
+			options.debug("Bootcore already patched!");
 			return { type: bcoreType, data, locked: false };
 		}
 
@@ -194,10 +194,74 @@ export async function patchApoxiSecureBootcore(bootcore: Buffer, options: DebugI
 	return newSignedBootcore;
 }
 
+export async function unlockApoxiSimLock(dwd: DWD, options: UnlockBootloaderOptions) {
+	const bcoreInfo = await getApoxiBootcoreType(dwd, { debug: options.debug });
+	if (!bcoreInfo) {
+		options.debug("Can't unlock sim-lock with unknown bootcore!");
+		return false;
+	}
+
+	if (bcoreInfo.locked) {
+		options.debug("Bootcore locked! Please, first unlock bootloader!");
+		return false;
+	}
+
+	options.debug("Reading memory block....");
+	const firmwareBlock = (await dwd.readMemory(0xA0000000, 1024 * 1024)).buffer;
+	const ptr89 = new Ptr89();
+	await ptr89.open(firmwareBlock, { arch: "arm", base: 0xA0000000 });
+
+	// SimLock_MatchOperatorFromImsi (original)
+	const searchSimLockCheck = ptr89.find(`
+		?? 1? 1F E5 0C 40 2D E9 2C 10 91 E5 ?? 0? 1F
+		E5 00 20 D1 E5 06 00 D0 E5 00 00 52 E3 00 00
+		52 11 ?? ?? ?? 9A 00 00 81 E0 01 00 D0 E5 01
+		00 80 E0 19 10 D0 E5
+	`, 100, 2);
+
+	// SimLock_MatchOperatorFromImsi (patched)
+	const searchSimLockPatchedCheck = ptr89.find(`
+		01 00 A0 E3 1E FF 2F E1 E9 2C 10 91 E5 ?? 0? 1F
+		E5 00 20 D1 E5 06 00 D0 E5 00 00 52 E3 00 00
+		52 11 ?? ?? ?? 9A 00 00 81 E0 01 00 D0 E5 01
+		00 80 E0 19 10 D0 E5
+	`, 100, 2);
+
+	if (searchSimLockPatchedCheck.results.length) {
+		options.debug("SimLock_MatchOperatorFromImsi already patched!");
+		return true;
+	}
+
+	if (!searchSimLockCheck.results.length) {
+		options.debug("SimLock_MatchOperatorFromImsi not found in flash!");
+		return false;
+	}
+
+	if (searchSimLockCheck.results.length != 1) {
+		options.debug("SimLock_MatchOperatorFromImsi found more than one! Unknown state!");
+		return false;
+	}
+
+	const isPatched = await patchDataInFlashUsingDWD(dwd, {
+		addr: searchSimLockCheck.results[0].address,
+		data: Buffer.from("0100A0E31EFF2FE1", "hex"),
+		debug: options.debug,
+	});
+
+	if (isPatched) {
+		options.debug("Success! Sim-lock check patched! Please reboot the phone. (^_^)");
+		return true;
+	} else {
+		options.debug("Unlocking sim-lock failed! :(");
+		options.debug("An error occurred while waiting for a response from the unlocker. Please remove and reinstall the battery, then try again.");
+		return false;
+	}
+}
+
 export async function unlockApoxiBootloader(dwd: DWD, options: UnlockBootloaderOptions) {
 	const bcoreInfo = await getApoxiBootcoreType(dwd, { debug: options.debug });
 	if (!bcoreInfo) {
-		options.debug("Can't unlock unknown bootcore!\n");
+		options.debug("Can't unlock unknown bootcore!");
 		return false;
 	}
 
@@ -245,7 +309,7 @@ export async function unlockApoxiBootloader(dwd: DWD, options: UnlockBootloaderO
 			return false;
 		}
 	} else {
-		options.debug(sprintf("Bootcore type %s is not supported %s\n", ApoxiBootcoreType[bcoreInfo.type]));
+		options.debug(sprintf("Bootcore type %s is not supported %s", ApoxiBootcoreType[bcoreInfo.type]));
 		return false;
 	}
 }

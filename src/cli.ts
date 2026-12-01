@@ -5,7 +5,7 @@ import { createAppCommand } from "./utils/command.js";
 import debug from "debug";
 import { getDefaultPort } from "#src/utils/serial.js";
 import { cliBruteforceDWDKeys, cliListSerialPorts } from "#src/cli/misc.js";
-import { cliUnlockBoot } from "#src/cli/unlock.js";
+import { cliUnlockBoot, cliUnlockSimLock } from "#src/cli/unlock.js";
 import { getVersion } from "#src/utils/version.js";
 
 export interface CLIBaseOptions {
@@ -39,8 +39,13 @@ program
 
 program
 	.command('unlock-bootloader')
-	.description('Unlock APOXI bootloader (allows using V-Klay)')
+	.description('Unlock APOXI bootloader (allows using flashers)')
 	.action(createAppCommand(cliUnlockBoot));
+
+program
+	.command('unlock-simlock')
+	.description('Unlock APOXI sim-lock (Softbank)')
+	.action(createAppCommand(cliUnlockSimLock));
 
 program
 	.command('read-memory')
