@@ -1,6 +1,6 @@
 import { CLIBaseOptions } from "#src/cli.js";
 import { AppCommand, onCleanup } from "#src/utils/command.js";
-import { SerialPort } from "serialport";
+import { SerialPort } from "serialport-rs";
 import { DWDKeys, getUSBDeviceName } from "@sie-js/serial";
 import { sprintf } from "sprintf-js";
 import cliProgress from "cli-progress";

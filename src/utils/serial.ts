@@ -1,5 +1,5 @@
 import { AsyncSerialPort, DWD, DWDKeys } from "@sie-js/serial";
-import { SerialPort } from "serialport";
+import { SerialPort } from "serialport-rs";
 import { SocketBinding } from "serialport-bindings-socket";
 import { WebUSBBinding } from "serialport-bindings-webusb";
 

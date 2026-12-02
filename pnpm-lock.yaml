@@ -5,7 +5,6 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  '@serialport/bindings-cpp': npm:@sie-js/node-serialport-bindings-cpp@^0.0.2
   debug: ^4.4.3
 
 importers:
@@ -15,9 +14,6 @@ importers:
       '@inquirer/prompts':
         specifier: ^8.8.1
         version: 8.8.1(@types/node@24.19.4)
-      '@serialport/bindings-cpp':
-        specifier: npm:@sie-js/node-serialport-bindings-cpp@^0.0.2
-        version: '@sie-js/node-serialport-bindings-cpp@0.0.2'
       '@sie-js/creampie':
         specifier: ^1.0.3
         version: 1.0.3
@@ -39,15 +35,15 @@ importers:
       debug:
         specifier: ^4.4.3
         version: 4.4.3
-      serialport:
-        specifier: ^13.0.0
-        version: 13.0.0
       serialport-bindings-socket:
         specifier: ^1.0.4
         version: 1.0.4
       serialport-bindings-webusb:
         specifier: ^0.2.1
         version: 0.2.1(@serialport/bindings-interface@1.2.2)(usb@2.19.2)
+      serialport-rs:
+        specifier: ^1.2.0
+        version: 1.2.0
       sprintf-js:
         specifier: ^1.1.3
         version: 1.1.3
@@ -479,64 +475,12 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@serialport/binding-mock@10.2.2':
-    resolution: {integrity: sha512-HAFzGhk9OuFMpuor7aT5G1ChPgn5qSsklTFOTUX72Rl6p0xwcSVsRtG/xaGp6bxpN7fI9D/S8THLBWbBgS6ldw==}
-    engines: {node: '>=12.0.0'}
-
   '@serialport/bindings-interface@1.2.2':
     resolution: {integrity: sha512-CJaUd5bLvtM9c5dmO9rPBHPXTa9R2UwpkJ0wdh9JCYcbrPWsKz+ErvR0hBLeo7NPeiFdjFO4sonRljiw4d2XiA==}
     engines: {node: ^12.22 || ^14.13 || >=16}
 
-  '@serialport/parser-byte-length@13.0.0':
-    resolution: {integrity: sha512-32yvqeTAqJzAEtX5zCrN1Mej56GJ5h/cVFsCDPbF9S1ZSC9FWjOqNAgtByseHfFTSTs/4ZBQZZcZBpolt8sUng==}
-    engines: {node: '>=20.0.0'}
-
-  '@serialport/parser-cctalk@13.0.0':
-    resolution: {integrity: sha512-RErAe57g9gvnlieVYGIn1xymb1bzNXb2QtUQd14FpmbQQYlcrmuRnJwKa1BgTCujoCkhtaTtgHlbBWOxm8U2uA==}
-    engines: {node: '>=20.0.0'}
-
-  '@serialport/parser-delimiter@13.0.0':
-    resolution: {integrity: sha512-Qqyb0FX1avs3XabQqNaZSivyVbl/yl0jywImp7ePvfZKLwx7jBZjvL+Hawt9wIG6tfq6zbFM24vzCCK7REMUig==}
-    engines: {node: '>=20.0.0'}
-
-  '@serialport/parser-inter-byte-timeout@13.0.0':
-    resolution: {integrity: sha512-a0w0WecTW7bD2YHWrpTz1uyiWA2fDNym0kjmPeNSwZ2XCP+JbirZt31l43m2ey6qXItTYVuQBthm75sPVeHnGA==}
-    engines: {node: '>=20.0.0'}
-
-  '@serialport/parser-packet-length@13.0.0':
-    resolution: {integrity: sha512-60ZDDIqYRi0Xs2SPZUo4Jr5LLIjtb+rvzPKMJCohrO6tAqSDponcNpcB1O4W21mKTxYjqInSz+eMrtk0LLfZIg==}
-    engines: {node: '>=8.6.0'}
-
-  '@serialport/parser-readline@13.0.0':
-    resolution: {integrity: sha512-dov3zYoyf0dt1Sudd1q42VVYQ4WlliF0MYvAMA3MOyiU1IeG4hl0J6buBA2w4gl3DOCC05tGgLDN/3yIL81gsA==}
-    engines: {node: '>=20.0.0'}
-
-  '@serialport/parser-ready@13.0.0':
-    resolution: {integrity: sha512-JNUQA+y2Rfs4bU+cGYNqOPnNMAcayhhW+XJZihSLQXOHcZsFnOa2F9YtMg9VXRWIcnHldHYtisp62Etjlw24bw==}
-    engines: {node: '>=20.0.0'}
-
-  '@serialport/parser-regex@13.0.0':
-    resolution: {integrity: sha512-m7HpIf56G5XcuDdA3DB34Z0pJiwxNRakThEHjSa4mG05OnWYv0IG8l2oUyYfuGMowQWaVnQ+8r+brlPxGVH+eA==}
-    engines: {node: '>=20.0.0'}
-
-  '@serialport/parser-slip-encoder@13.0.0':
-    resolution: {integrity: sha512-fUHZEExm6izJ7rg0A1yjXwu4sOzeBkPAjDZPfb+XQoqgtKAk+s+HfICiYn7N2QU9gyaeCO8VKgWwi+b/DowYOg==}
-    engines: {node: '>=20.0.0'}
-
-  '@serialport/parser-spacepacket@13.0.0':
-    resolution: {integrity: sha512-DoXJ3mFYmyD8X/8931agJvrBPxqTaYDsPoly9/cwQSeh/q4EjQND9ySXBxpWz5WcpyCU4jOuusqCSAPsbB30Eg==}
-    engines: {node: '>=20.0.0'}
-
-  '@serialport/stream@13.0.0':
-    resolution: {integrity: sha512-F7xLJKsjGo2WuEWMSEO1SimRcOA+WtWICsY13r0ahx8s2SecPQH06338g28OT7cW7uRXI7oEQAk62qh5gHJW3g==}
-    engines: {node: '>=20.0.0'}
-
   '@sie-js/creampie@1.0.3':
     resolution: {integrity: sha512-NwJzIvCVXxbGuBlnNIqq3PVzmCznaow8LSWFDDfMnW9L8UhfSiNeZY7HBapc3PZzu8sD3aBDzwHCLwD+Mg7Tmg==}
-
-  '@sie-js/node-serialport-bindings-cpp@0.0.2':
-    resolution: {integrity: sha512-GJGMZjkHJD4ZRpRyZxQCuM0pJvTPC5E4wX1FIjzlfGwEblBDTJlleUD5WIrk9Z7EB1b8brvbCzkl5Yb/CJYZnw==}
-    engines: {node: '>=18.0.0'}
 
   '@sie-js/ptr89@3.2.1':
     resolution: {integrity: sha512-llbXbN1hIFYTuG4xwhXWPByrjNYT0NPhHVwe38FxvO9j1GQp7Zlu93PZb2PSf+GNy3GO+dW0rZJ4oWX5s56Ngg==}
@@ -783,8 +727,8 @@ packages:
     resolution: {integrity: sha512-dkEJPVvun4FryqBmZ5KhDo0K9iDXAwn08tMLDinNdRBNPcYEDiWYysLcc6k3mjTMlbP9KyylvRpd4wFtwrT9rw==}
     engines: {node: ^20.17.0 || >=22.9.0}
 
-  node-addon-api@8.3.0:
-    resolution: {integrity: sha512-8VOpLHFrOQlAH+qA0ZzuGRlALRA6/LVh8QJldbrC4DY0hXoMP0l4Acq8TzFC018HztWiRqyCEj2aTWY2UvnJUg==}
+  node-addon-api@8.9.2:
+    resolution: {integrity: sha512-VijLXbi3UACN69I0JVXJsX4tjACjNoQDgv2gTF6sx2wWEi8tkSg2eX8p5gSIFi8z2+DL3oHmY6OyKce38SDolg==}
     engines: {node: ^18 || ^20 || >= 21}
 
   node-gyp-build@4.8.4:
@@ -814,10 +758,6 @@ packages:
   serialport-rs@1.2.0:
     resolution: {integrity: sha512-RdT5+/V335YYQ/sLg5P8UJbTYOrssvpJV7xgI6hZtitdbm7oJCHxzV5ihJL/tc+qOzUmZNfzf8CuwMaq2zOH+g==}
     engines: {node: '>=22 <27'}
-
-  serialport@13.0.0:
-    resolution: {integrity: sha512-PHpnTd8isMGPfFTZNCzOZp9m4mAJSNWle9Jxu6BPTcWq7YXl5qN7tp8Sgn0h+WIGcD6JFz5QDgixC2s4VW7vzg==}
-    engines: {node: '>=20.0.0'}
 
   signal-exit@4.1.0:
     resolution: {integrity: sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==}
@@ -1125,55 +1065,9 @@ snapshots:
   '@serialport-rs/win32-x64@1.2.0':
     optional: true
 
-  '@serialport/binding-mock@10.2.2':
-    dependencies:
-      '@serialport/bindings-interface': 1.2.2
-      debug: 4.4.3
-    transitivePeerDependencies:
-      - supports-color
-
   '@serialport/bindings-interface@1.2.2': {}
 
-  '@serialport/parser-byte-length@13.0.0': {}
-
-  '@serialport/parser-cctalk@13.0.0': {}
-
-  '@serialport/parser-delimiter@13.0.0': {}
-
-  '@serialport/parser-inter-byte-timeout@13.0.0': {}
-
-  '@serialport/parser-packet-length@13.0.0': {}
-
-  '@serialport/parser-readline@13.0.0':
-    dependencies:
-      '@serialport/parser-delimiter': 13.0.0
-
-  '@serialport/parser-ready@13.0.0': {}
-
-  '@serialport/parser-regex@13.0.0': {}
-
-  '@serialport/parser-slip-encoder@13.0.0': {}
-
-  '@serialport/parser-spacepacket@13.0.0': {}
-
-  '@serialport/stream@13.0.0':
-    dependencies:
-      '@serialport/bindings-interface': 1.2.2
-      debug: 4.4.3
-    transitivePeerDependencies:
-      - supports-color
-
   '@sie-js/creampie@1.0.3': {}
-
-  '@sie-js/node-serialport-bindings-cpp@0.0.2':
-    dependencies:
-      '@serialport/bindings-interface': 1.2.2
-      '@serialport/parser-readline': 13.0.0
-      debug: 4.4.3
-      node-addon-api: 8.3.0
-      node-gyp-build: 4.8.4
-    transitivePeerDependencies:
-      - supports-color
 
   '@sie-js/ptr89@3.2.1': {}
 
@@ -1362,7 +1256,7 @@ snapshots:
 
   mute-stream@3.0.0: {}
 
-  node-addon-api@8.3.0: {}
+  node-addon-api@8.9.2: {}
 
   node-gyp-build@4.8.4: {}
 
@@ -1406,25 +1300,6 @@ snapshots:
       '@serialport-rs/win32-arm64': 1.2.0
       '@serialport-rs/win32-ia32': 1.2.0
       '@serialport-rs/win32-x64': 1.2.0
-
-  serialport@13.0.0:
-    dependencies:
-      '@serialport/binding-mock': 10.2.2
-      '@serialport/bindings-cpp': '@sie-js/node-serialport-bindings-cpp@0.0.2'
-      '@serialport/parser-byte-length': 13.0.0
-      '@serialport/parser-cctalk': 13.0.0
-      '@serialport/parser-delimiter': 13.0.0
-      '@serialport/parser-inter-byte-timeout': 13.0.0
-      '@serialport/parser-packet-length': 13.0.0
-      '@serialport/parser-readline': 13.0.0
-      '@serialport/parser-ready': 13.0.0
-      '@serialport/parser-regex': 13.0.0
-      '@serialport/parser-slip-encoder': 13.0.0
-      '@serialport/parser-spacepacket': 13.0.0
-      '@serialport/stream': 13.0.0
-      debug: 4.4.3
-    transitivePeerDependencies:
-      - supports-color
 
   signal-exit@4.1.0: {}
 
@@ -1487,5 +1362,5 @@ snapshots:
   usb@2.19.2:
     dependencies:
       '@types/w3c-web-usb': 1.0.14
-      node-addon-api: 8.3.0
+      node-addon-api: 8.9.2
       node-gyp-build: 4.8.4

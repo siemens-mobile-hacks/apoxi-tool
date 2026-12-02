@@ -2,5 +2,4 @@ packages:
   - .
 
 overrides:
-  '@serialport/bindings-cpp': '$@serialport/bindings-cpp'
   'debug': '$debug'
